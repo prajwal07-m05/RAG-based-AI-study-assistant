@@ -8,7 +8,7 @@ TOP_K               = 4
 
 EMBED_MODEL         = "all-MiniLM-L6-v2"
 
-MISTRAL_CLOUD_MODEL = "mistral-small-latest"
+GROQ_CLOUD_MODEL = "llama-3.3-70b-versatile"
 OLLAMA_BASE_URL     = "http://localhost:11434"
 OLLAMA_MODEL        = "mistral"
 
