@@ -1,11 +1,11 @@
-import os, json, time, sys
+import os, json, time, sys, urllib.request
 sys.path.append(os.path.dirname(os.path.dirname(__file__)))
 
 import streamlit as st
 from langchain_core.prompts import PromptTemplate
 from langchain_core.output_parsers import StrOutputParser
 from src.ingest import load_index
-from config import OLLAMA_MODEL, OLLAMA_BASE_URL, GROQ_CLOUD_MODEL, TOP_K, HISTORY_FILE
+from config import OLLAMA_MODEL, OLLAMA_BASE_URL, TOP_K, HISTORY_FILE
 
 QA_PROMPT = PromptTemplate.from_template("""
 You are StudyMind, a helpful AI study assistant.
@@ -23,6 +23,27 @@ Question: {question}
 
 Answer:""")
 
+def pick_groq_model(api_key: str) -> str:
+    try:
+        req = urllib.request.Request(
+            "https://api.groq.com/openai/v1/models",
+            headers={"Authorization": f"Bearer {api_key}", "User-Agent": "StudyMind/1.0"}
+        )
+        with urllib.request.urlopen(req, timeout=5) as resp:
+            models = [m["id"] for m in json.loads(resp.read().decode()).get("data", [])]
+        chat_models = [
+            m for m in models
+            if not any(skip in m.lower() for skip in ("whisper", "guard", "tts", "orpheus", "safeguard"))
+        ]
+        for preferred in ("llama-3.3-70b-versatile", "llama-3.1-8b-instant", "openai/gpt-oss-120b", "qwen/qwen3-32b"):
+            if preferred in chat_models:
+                return preferred
+        if chat_models:
+            return chat_models[0]
+    except Exception:
+        pass
+    return "llama-3.1-8b-instant"
+
 def get_llm():
     api_key = os.getenv("GROQ_API_KEY")
     if not api_key:
@@ -33,7 +54,7 @@ def get_llm():
 
     if api_key:
         from langchain_groq import ChatGroq
-        return ChatGroq(model=GROQ_CLOUD_MODEL, groq_api_key=api_key, temperature=0.2)
+        return ChatGroq(model=pick_groq_model(api_key), groq_api_key=api_key, temperature=0.2)
     from langchain_ollama import OllamaLLM
     return OllamaLLM(model=OLLAMA_MODEL, base_url=OLLAMA_BASE_URL, temperature=0.2)
 
