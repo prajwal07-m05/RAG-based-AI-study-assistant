@@ -3,6 +3,7 @@ data/uploads/
 __pycache__/
 *.pyc
 .env
+.streamlit/secrets.toml
 .DS_Store
 *.egg-info/
 dist/
