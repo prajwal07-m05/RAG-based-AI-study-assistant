@@ -1,5 +1,7 @@
 # 🧠 StudyMind — RAG-Based AI Study Assistant
 
+Live:https://rag-based-ai-study-assistant-dfsoygzmyovtngnkrf7vx4.streamlit.app
+
 > Upload any PDF. Ask anything. Get grounded answers with page references — instantly.
 
 ---
@@ -165,6 +167,5 @@ with Mistral 7B, achieving ~87% top-4 chunk relevance on manual evaluation.
 
 Built as part of Amazon ML Summer School application — 2025
 ```
-LinkedIn: your-linkedin
-GitHub:   your-github
+Name:Prajwal.M
 ```
